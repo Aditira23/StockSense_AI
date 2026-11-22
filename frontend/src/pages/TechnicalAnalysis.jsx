@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useMarket } from '../context/MarketContext';
+import { useUI } from '../context/UIContext';
 import { technicalAPI } from '../services/api';
 import { formatINR } from '../utils/formatters';
 import { 
   LineChart as LineChartIcon, Activity, AlertCircle, 
-  HelpCircle, Eye, Info
+  HelpCircle, Eye, Info, Sparkles
 } from 'lucide-react';
 import { 
   ResponsiveContainer, LineChart, Line, BarChart, Bar,
@@ -13,6 +14,7 @@ import {
 
 export const TechnicalAnalysis = () => {
   const { selectedSymbol, setSelectedSymbol, stocksList } = useMarket();
+  const { isBeginnerMode, setActiveTooltip } = useUI();
   const [data, setData] = useState(null);
   const [activeTab, setActiveTab] = useState('price_ma'); // 'price_ma', 'rsi', 'macd', 'bollinger'
   const [loading, setLoading] = useState(true);
@@ -36,10 +38,15 @@ export const TechnicalAnalysis = () => {
           <div>
             <div className="flex items-center gap-2">
               <LineChartIcon className="w-5 h-5 text-market-blue" />
-              <h2 className="text-xl font-bold text-white">Quantitative Technical Indicators</h2>
+              <h2 className="text-xl font-bold text-white">
+                {isBeginnerMode ? "Visual Indicator Speedometers & Trends" : "Quantitative Technical Indicators"}
+              </h2>
             </div>
             <p className="text-xs text-slate-400 mt-1">
-              Mathematical momentum, trend, and volatility oscillators for Indian market securities.
+              {isBeginnerMode 
+                ? "Simple mathematical tools traders use to see if a stock is moving too fast or slowing down."
+                : "Mathematical momentum, trend, and volatility oscillators for Indian market securities."
+              }
             </p>
           </div>
 
@@ -59,61 +66,101 @@ export const TechnicalAnalysis = () => {
         {/* Indicator Summary Cards */}
         {data && (
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-5 border-t border-navy-750">
-            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">RSI (14-Period)</span>
-              <div className="text-lg font-mono font-extrabold text-white mt-0.5">
-                {data.rsi_14}
+            
+            {/* RSI */}
+            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase">
+                    {isBeginnerMode ? "Price Speedometer (RSI)" : "RSI (14-Period)"}
+                  </span>
+                  <button 
+                    onClick={() => setActiveTooltip('rsi')}
+                    className="text-slate-400 hover:text-market-blue"
+                    title="What does this mean?"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="text-lg font-mono font-extrabold text-white mt-0.5">
+                  {data.rsi_14} / 100
+                </div>
               </div>
-              <div className="text-[11px] text-market-blue font-medium mt-0.5 truncate">
+              <div className="text-[11px] text-market-blue font-medium mt-1 truncate">
                 {data.rsi_condition}
               </div>
             </div>
 
-            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">MACD Trend</span>
-              <div className="text-lg font-mono font-extrabold text-market-green mt-0.5">
-                {data.macd_trend.split(' ')[0]}
+            {/* MACD */}
+            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-semibold text-slate-400 uppercase">
+                    {isBeginnerMode ? "Gas Pedal / Brake (MACD)" : "MACD Trend"}
+                  </span>
+                  <button 
+                    onClick={() => setActiveTooltip('macd')}
+                    className="text-slate-400 hover:text-market-blue"
+                    title="What does this mean?"
+                  >
+                    <HelpCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="text-lg font-mono font-extrabold text-market-green mt-0.5">
+                  {data.macd_trend.split(' ')[0]}
+                </div>
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                Histogram Momentum
+              <div className="text-[11px] text-slate-400 mt-1 truncate">
+                {isBeginnerMode ? "Buyers pushing price forward" : "Histogram Momentum"}
               </div>
             </div>
 
-            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">50-Day Moving Avg</span>
-              <div className="text-lg font-mono font-extrabold text-purple-300 mt-0.5">
-                {data.ma_trend.includes('Above') ? 'Bullish' : 'Bearish'}
+            {/* Moving Averages */}
+            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] font-semibold text-slate-400 uppercase">
+                  {isBeginnerMode ? "50-Day Price Average" : "50-Day Moving Avg"}
+                </span>
+                <div className="text-lg font-mono font-extrabold text-purple-300 mt-0.5">
+                  {data.ma_trend.includes('Above') ? 'Above Average' : 'Below Average'}
+                </div>
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 truncate">
+              <div className="text-[11px] text-slate-400 mt-1 truncate">
                 {data.ma_trend}
               </div>
             </div>
 
-            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">20D Volatility</span>
-              <div className="text-lg font-mono font-extrabold text-amber-400 mt-0.5">
-                {data.volatility_20d}%
+            {/* Volatility */}
+            <div className="bg-navy-800/60 p-3.5 rounded-xl border border-navy-750 flex flex-col justify-between">
+              <div>
+                <span className="text-[10px] font-semibold text-slate-400 uppercase">
+                  {isBeginnerMode ? "Price Jumpiness / Swing" : "20D Volatility"}
+                </span>
+                <div className="text-lg font-mono font-extrabold text-amber-400 mt-0.5">
+                  {data.volatility_20d}%
+                </div>
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5 truncate">
-                Annualized standard deviation
+              <div className="text-[11px] text-slate-400 mt-1 truncate">
+                {isBeginnerMode ? "Moderate daily price fluctuation" : "Annualized standard deviation"}
               </div>
             </div>
+
           </div>
         )}
       </div>
 
       {/* Tabs */}
-      <div className="flex bg-navy-800/80 p-1 rounded-xl border border-navy-700 w-full sm:w-fit text-xs font-medium">
+      <div className="flex bg-navy-800/80 p-1 rounded-xl border border-navy-700 w-full overflow-x-auto text-xs font-medium">
         {[
-          { id: 'price_ma', label: 'Moving Averages (SMA/EMA)' },
-          { id: 'rsi', label: 'RSI Oscillator' },
-          { id: 'macd', label: 'MACD & Signal' },
-          { id: 'bollinger', label: 'Bollinger Bands' },
+          { id: 'price_ma', label: 'Price vs Moving Averages' },
+          { id: 'rsi', label: 'RSI Speedometer' },
+          { id: 'macd', label: 'MACD Momentum' },
+          { id: 'bollinger', label: 'Bollinger Guardrails' },
         ].map((tab) => (
           <button
             key={tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`px-4 py-2 rounded-lg transition-colors ${
+            className={`px-4 py-2 rounded-lg shrink-0 transition-colors ${
               activeTab === tab.id
                 ? 'bg-market-blue text-white font-bold shadow'
                 : 'text-slate-400 hover:text-white'
@@ -125,18 +172,23 @@ export const TechnicalAnalysis = () => {
       </div>
 
       {/* Chart Canvas */}
-      <div className="glass-card rounded-2xl p-6 border border-navy-700">
+      <div className="glass-card rounded-2xl p-4 sm:p-6 border border-navy-700">
         
         {/* Tab 1: Moving Averages */}
         {activeTab === 'price_ma' && (
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">Price vs. SMA (20, 50, 200) & EMA (12, 26)</h3>
-                <p className="text-xs text-slate-400">Identifies long-term trend direction and potential crossover support levels</p>
+                <h3 className="text-sm font-semibold text-white">Price vs. 20, 50, and 200-Day Moving Averages</h3>
+                <p className="text-xs text-slate-400">
+                  {isBeginnerMode 
+                    ? "When the white line (current price) is above the colored lines (historical averages), the stock is in a healthy uptrend."
+                    : "Identifies long-term trend direction and potential crossover support levels."
+                  }
+                </p>
               </div>
             </div>
-            <div className="h-80 w-full">
+            <div className="h-72 sm:h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
@@ -145,10 +197,9 @@ export const TechnicalAnalysis = () => {
                   <Tooltip contentStyle={{ backgroundColor: '#0B111E', borderColor: '#1E293B', borderRadius: '8px', fontSize: '12px' }} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
                   <Line type="monotone" dataKey="price" name="Close Price" stroke="#F8FAFC" strokeWidth={2} dot={false} />
-                  <Line type="monotone" dataKey="sma_20" name="SMA 20" stroke="#3B82F6" strokeWidth={1.5} dot={false} />
-                  <Line type="monotone" dataKey="sma_50" name="SMA 50" stroke="#8B5CF6" strokeWidth={1.5} dot={false} />
-                  <Line type="monotone" dataKey="sma_200" name="SMA 200" stroke="#F59E0B" strokeWidth={1.5} dot={false} />
-                  <Line type="monotone" dataKey="ema_12" name="EMA 12" stroke="#10B981" strokeWidth={1} strokeDasharray="2 2" dot={false} />
+                  <Line type="monotone" dataKey="sma_20" name="20-Day Average" stroke="#3B82F6" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey="sma_50" name="50-Day Average" stroke="#8B5CF6" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey="sma_200" name="200-Day Average" stroke="#F59E0B" strokeWidth={1.5} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -160,11 +211,19 @@ export const TechnicalAnalysis = () => {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">Relative Strength Index (RSI 14)</h3>
-                <p className="text-xs text-slate-400">Momentum oscillator bounded 0 to 100. Overbought threshold: 70, Oversold threshold: 30</p>
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <span>Relative Strength Index (RSI Speedometer)</span>
+                  <button onClick={() => setActiveTooltip('rsi')} className="text-market-blue hover:underline text-xs flex items-center gap-1 font-normal">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>What does this mean?</span>
+                  </button>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Above 70 = Car speeding too fast (Overbought). Below 30 = Car stopped/exhausted (Oversold).
+                </p>
               </div>
             </div>
-            <div className="h-80 w-full">
+            <div className="h-72 sm:h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
@@ -186,11 +245,19 @@ export const TechnicalAnalysis = () => {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">MACD (12, 26, 9) & Histogram</h3>
-                <p className="text-xs text-slate-400">Difference between fast (12) and slow (26) EMAs, with 9-day signal line and momentum histogram</p>
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <span>MACD Momentum Accelerator</span>
+                  <button onClick={() => setActiveTooltip('macd')} className="text-market-blue hover:underline text-xs flex items-center gap-1 font-normal">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>What does this mean?</span>
+                  </button>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Green bars mean acceleration is positive; red bars mean momentum is slowing down.
+                </p>
               </div>
             </div>
-            <div className="h-80 w-full">
+            <div className="h-72 sm:h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
@@ -198,7 +265,7 @@ export const TechnicalAnalysis = () => {
                   <YAxis stroke="#64748B" fontSize={10} tickLine={false} orientation="right" />
                   <Tooltip contentStyle={{ backgroundColor: '#0B111E', borderColor: '#1E293B', borderRadius: '8px', fontSize: '12px' }} />
                   <ReferenceLine y={0} stroke="#64748B" />
-                  <Bar dataKey="macd_hist" name="Histogram" fill="#3B82F6" />
+                  <Bar dataKey="macd_hist" name="Momentum Histogram" fill="#3B82F6" />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -210,11 +277,19 @@ export const TechnicalAnalysis = () => {
           <div>
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h3 className="text-sm font-semibold text-white">Bollinger Bands (20-Period, 2 Standard Deviations)</h3>
-                <p className="text-xs text-slate-400">Dynamic volatility channels highlighting relative price extremes</p>
+                <h3 className="text-sm font-semibold text-white flex items-center gap-2">
+                  <span>Bollinger Bands (Highway Guardrails)</span>
+                  <button onClick={() => setActiveTooltip('bollinger')} className="text-market-blue hover:underline text-xs flex items-center gap-1 font-normal">
+                    <HelpCircle className="w-3.5 h-3.5" />
+                    <span>What does this mean?</span>
+                  </button>
+                </h3>
+                <p className="text-xs text-slate-400">
+                  The red line is the upper guardrail; green line is the lower guardrail. Price stays inside ~90% of the time.
+                </p>
               </div>
             </div>
-            <div className="h-80 w-full">
+            <div className="h-72 sm:h-80 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#1E293B" vertical={false} />
@@ -222,9 +297,9 @@ export const TechnicalAnalysis = () => {
                   <YAxis domain={['auto', 'auto']} stroke="#64748B" fontSize={10} tickLine={false} orientation="right" tickFormatter={(v) => `₹${v}`} />
                   <Tooltip contentStyle={{ backgroundColor: '#0B111E', borderColor: '#1E293B', borderRadius: '8px', fontSize: '12px' }} />
                   <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '8px' }} />
-                  <Line type="monotone" dataKey="bb_upper" name="Upper Band (+2σ)" stroke="#EF4444" strokeWidth={1} strokeDasharray="3 3" dot={false} />
-                  <Line type="monotone" dataKey="bb_middle" name="Middle Band (SMA 20)" stroke="#3B82F6" strokeWidth={1.5} dot={false} />
-                  <Line type="monotone" dataKey="bb_lower" name="Lower Band (-2σ)" stroke="#10B981" strokeWidth={1} strokeDasharray="3 3" dot={false} />
+                  <Line type="monotone" dataKey="bb_upper" name="Upper Guardrail (+2σ)" stroke="#EF4444" strokeWidth={1} strokeDasharray="3 3" dot={false} />
+                  <Line type="monotone" dataKey="bb_middle" name="Average Line (SMA 20)" stroke="#3B82F6" strokeWidth={1.5} dot={false} />
+                  <Line type="monotone" dataKey="bb_lower" name="Lower Guardrail (-2σ)" stroke="#10B981" strokeWidth={1} strokeDasharray="3 3" dot={false} />
                   <Line type="monotone" dataKey="price" name="Close Price" stroke="#F8FAFC" strokeWidth={2} dot={false} />
                 </LineChart>
               </ResponsiveContainer>
@@ -238,9 +313,9 @@ export const TechnicalAnalysis = () => {
       <div className="bg-navy-800/40 border border-navy-700 rounded-2xl p-4 flex items-start gap-3 text-xs text-slate-300">
         <Info className="w-4 h-4 text-market-blue shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold text-white">Academic & Educational Disclaimer: </span>
+          <span className="font-bold text-white">Educational Disclaimer: </span>
           Technical analysis indicators depict mathematical transformations of historical price and volume data.
-          They do not constitute guaranteed buy or sell signals or personalized investment advice.
+          They are descriptive signals and do NOT constitute guaranteed buy or sell signals or personalized investment advice.
         </div>
       </div>
 

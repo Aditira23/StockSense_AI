@@ -50,11 +50,6 @@ class DataPipeline:
         # 4. Target variable: Future closing price at horizon h
         df_ind["target"] = close.shift(-horizon_days)
 
-        # Drop rows with NaN (from lags and target shift)
-        cleaned_df = df_ind.dropna().copy()
-        if len(cleaned_df) < 50:
-            raise ValueError(f"Cleaned dataset too small after dropping NaNs ({len(cleaned_df)} rows)")
-
         feature_cols = [
             "open", "high", "low", "close", "volume",
             "lag_1", "lag_2", "lag_5",
@@ -62,6 +57,12 @@ class DataPipeline:
             "rsi_14", "macd", "macd_signal", "macd_hist",
             "price_to_sma20", "sma20_to_sma50", "volatility_20d", "vol_to_vol_sma20"
         ]
+
+        # Drop rows with NaN strictly for the features and target used
+        cols_to_check = feature_cols + ["target", "date"]
+        cleaned_df = df_ind.dropna(subset=cols_to_check).copy()
+        if len(cleaned_df) < 30:
+            raise ValueError(f"Cleaned dataset too small after dropping NaNs ({len(cleaned_df)} rows)")
 
         X = cleaned_df[feature_cols].values
         y = cleaned_df["target"].values

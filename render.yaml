@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: stocksense-ai
+    env: docker
+    plan: free
+    region: singapore
+    dockerfilePath: Dockerfile
+    envVars:
+      - key: APP_NAME
+        value: "StockSense AI"
+      - key: ENVIRONMENT
+        value: "production"
+      - key: DATABASE_URL
+        value: "sqlite:///backend/stocksense.db"
+      - key: JWT_SECRET
+        generateValue: true

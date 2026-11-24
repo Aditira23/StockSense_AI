@@ -3,6 +3,17 @@
 
 ---
 
+## 🌐 Live Public Access & Deployment Links
+
+| Access Mode | Link / URL | Description |
+| :--- | :--- | :--- |
+| **Global HTTPS Live Link** | [Open StockSense AI Online](https://e7798c6d51caa27a-49-15-90-4.serveousercontent.com) | Accessible from any browser worldwide (PC, Mac, iPhone, Android) |
+| **Local Wi-Fi Network (LAN)** | `http://10.58.156.250:8000` | Open on smartphones and tablets connected to the local Wi-Fi |
+| **Interactive API Documentation** | [Swagger UI /docs](https://e7798c6d51caa27a-49-15-90-4.serveousercontent.com/docs) | Complete interactive API explorer with 10 production endpoints |
+| **Demo Account Credentials** | Email: `demo@stocksense.ai` \| Password: `password123` | Pre-seeded with sample portfolio and watchlist |
+
+---
+
 ## 1. Project Identity & Overview
 
 - **Project Title**: AI-Powered Indian Stock Market Analysis, Prediction and Decision Support System
@@ -10,7 +21,8 @@
 - **Academic Degree**: B.Tech Information Technology (Final Year)
 - **Primary Exchanges**: National Stock Exchange (NSE) & Bombay Stock Exchange (BSE), India
 - **Operating System**: Windows 10/11
-- **Development Stack**: React 18, Vite, Tailwind CSS, Recharts, FastAPI, SQLAlchemy, PostgreSQL, Scikit-Learn, XGBoost, TensorFlow/Keras LSTM, VADER NLP
+- **Development Stack**: React 18, Vite, Tailwind CSS, Recharts, FastAPI, SQLAlchemy, PostgreSQL/SQLite, Scikit-Learn, XGBoost, TensorFlow/Keras LSTM, VADER NLP
+
 
 ---
 

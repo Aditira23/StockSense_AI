@@ -47,30 +47,30 @@ def train_models_for_stock(symbol: str, horizon_days: int = 1):
     baseline = BaselineModel()
     y_pred_baseline = np.full(len(y_test), meta["last_close"])
     baseline_metrics = baseline.evaluate(y_test, y_pred_baseline)
-    print(f"  [1/5] Naive Baseline  -> MAE: ₹{baseline_metrics['mae']:.2f} | RMSE: ₹{baseline_metrics['rmse']:.2f}")
+    print(f"  [1/5] Naive Baseline  -> MAE: INR {baseline_metrics['mae']:.2f} | RMSE: INR {baseline_metrics['rmse']:.2f}")
 
     # 2. Linear Regression (Ridge)
     lr = LinearRegressionModel()
     lr.train(X_train, y_train)
     lr_metrics = lr.evaluate(X_test, y_test)
-    print(f"  [2/5] Linear Reg.     -> MAE: ₹{lr_metrics['mae']:.2f} | RMSE: ₹{lr_metrics['rmse']:.2f} | Acc: {lr_metrics['directional_accuracy']:.1f}%")
+    print(f"  [2/5] Linear Reg.     -> MAE: INR {lr_metrics['mae']:.2f} | RMSE: INR {lr_metrics['rmse']:.2f} | Acc: {lr_metrics['directional_accuracy']:.1f}%")
 
     # 3. Random Forest
     rf = RandomForestModel()
     rf.train(X_train, y_train)
     rf_metrics = rf.evaluate(X_test, y_test)
-    print(f"  [3/5] Random Forest   -> MAE: ₹{rf_metrics['mae']:.2f} | RMSE: ₹{rf_metrics['rmse']:.2f} | Acc: {rf_metrics['directional_accuracy']:.1f}%")
+    print(f"  [3/5] Random Forest   -> MAE: INR {rf_metrics['mae']:.2f} | RMSE: INR {rf_metrics['rmse']:.2f} | Acc: {rf_metrics['directional_accuracy']:.1f}%")
 
     # 4. XGBoost
     xgb_mod = XGBoostModel()
     xgb_mod.train(X_train, y_train)
     xgb_metrics = xgb_mod.evaluate(X_test, y_test)
-    print(f"  [4/5] XGBoost Reg.    -> MAE: ₹{xgb_metrics['mae']:.2f} | RMSE: ₹{xgb_metrics['rmse']:.2f} | Acc: {xgb_metrics['directional_accuracy']:.1f}%")
+    print(f"  [4/5] XGBoost Reg.    -> MAE: INR {xgb_metrics['mae']:.2f} | RMSE: INR {xgb_metrics['rmse']:.2f} | Acc: {xgb_metrics['directional_accuracy']:.1f}%")
 
     # 5. LSTM Neural Network
     lstm_trainer = LSTMTrainer(sequence_length=20)
     lstm_model, lstm_metrics, y_test_seq, y_pred_seq = lstm_trainer.train_and_evaluate(X_train, y_train, X_test, y_test)
-    print(f"  [5/5] LSTM Network    -> MAE: ₹{lstm_metrics['mae']:.2f} | RMSE: ₹{lstm_metrics['rmse']:.2f} | Acc: {lstm_metrics['directional_accuracy']:.1f}%")
+    print(f"  [5/5] LSTM Network    -> MAE: INR {lstm_metrics['mae']:.2f} | RMSE: INR {lstm_metrics['rmse']:.2f} | Acc: {lstm_metrics['directional_accuracy']:.1f}%")
 
     # Save artifacts
     symbol_slug = symbol.replace("^", "_").replace(".", "_")

@@ -18,5 +18,5 @@ echo   Same WiFi (LAN): http://10.58.156.250:8000
 echo   Worldwide Live:  See public HTTPS URL below
 echo ========================================================
 echo.
-ssh -o StrictHostKeyChecking=no -o ServerAliveInterval=60 -R 80:127.0.0.1:8000 serveo.net
+node scripts/start_tunnel.js
 pause
